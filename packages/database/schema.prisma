@@ -1,0 +1,279 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         UserRole
+  storeId      String?
+  store        Store?   @relation(fields: [storeId], references: [id])
+  orders       Order[]
+  expenses     Expense[]
+  posImports   PosImport[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("users")
+}
+
+enum UserRole {
+  OWNER
+  MANAGER
+  STAFF
+}
+
+model Store {
+  id        String    @id @default(cuid())
+  name      String
+  address   String?
+  phone     String?
+  status    StoreStatus @default(ACTIVE)
+  users     User[]
+  products  Product[]
+  orders    Order[]
+  expenses  Expense[]
+  posImports PosImport[]
+  materials Material[]
+  employees Employee[]
+  shifts    Shift[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("stores")
+}
+
+enum StoreStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Product {
+  id            String        @id @default(cuid())
+  storeId       String
+  store         Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name          String
+  category      String?
+  price         Int
+  estimatedCost Int?
+  status        ProductStatus @default(ACTIVE)
+  orderItems    OrderItem[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([storeId])
+  @@map("products")
+}
+
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Order {
+  id            String        @id @default(cuid())
+  storeId       String
+  store         Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  orderNumber   String
+  totalAmount   Int
+  paymentMethod PaymentMethod
+  status        OrderStatus   @default(COMPLETED)
+  createdById   String
+  createdBy     User          @relation(fields: [createdById], references: [id])
+  items         OrderItem[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([storeId])
+  @@index([createdById])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id                  String  @id @default(cuid())
+  orderId             String
+  order               Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId           String
+  product             Product @relation(fields: [productId], references: [id])
+  productNameSnapshot String
+  quantity            Int
+  unitPrice           Int
+  subtotal            Int
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+enum PaymentMethod {
+  CASH
+  LINE_PAY
+  CREDIT_CARD
+  OTHER
+}
+
+enum OrderStatus {
+  COMPLETED
+  CANCELLED
+}
+
+model Expense {
+  id          String          @id @default(cuid())
+  storeId     String
+  store       Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  category    ExpenseCategory
+  amount      Int
+  description String?
+  expenseDate DateTime
+  createdById String
+  createdBy   User            @relation(fields: [createdById], references: [id])
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([storeId])
+  @@index([category])
+  @@index([expenseDate])
+  @@map("expenses")
+}
+
+enum ExpenseCategory {
+  MISC
+  CHARCOAL
+  FLOUR
+  MEAT
+  RENT
+  UTILITIES
+  LABOR
+}
+
+model PosImport {
+  id           String          @id @default(cuid())
+  storeId      String
+  store        Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  fileName     String
+  fileType     String
+  importStatus ImportStatus    @default(UPLOADED)
+  uploadedById String
+  uploadedBy   User            @relation(fields: [uploadedById], references: [id])
+  uploadedAt   DateTime        @default(now())
+
+  @@index([storeId])
+  @@index([importStatus])
+  @@index([uploadedAt])
+  @@map("pos_imports")
+}
+
+enum ImportStatus {
+  UPLOADED
+  PARSING_RESERVED
+  PREVIEW_RESERVED
+  CONFIRM_RESERVED
+  COMMITTED
+  FAILED
+}
+
+// P1 Features
+model Material {
+  id              String             @id @default(cuid())
+  storeId         String
+  store           Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name            String
+  unit            String
+  currentStock    Int                @default(0)
+  safetyStock     Int                @default(0)
+  status          MaterialStatus     @default(ACTIVE)
+  purchases       MaterialPurchase[]
+  usages          MaterialUsage[]
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@index([storeId])
+  @@map("materials")
+}
+
+enum MaterialStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model MaterialPurchase {
+  id           String   @id @default(cuid())
+  materialId   String
+  material     Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  quantity     Int
+  unitCost     Int
+  totalCost    Int
+  supplierName String?
+  purchasedAt  DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([materialId])
+  @@map("material_purchases")
+}
+
+model MaterialUsage {
+  id         String   @id @default(cuid())
+  materialId String
+  material   Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  quantity   Int
+  reason     String?
+  usedAt     DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([materialId])
+  @@map("material_usages")
+}
+
+model Employee {
+  id         String         @id @default(cuid())
+  storeId    String
+  store      Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name       String
+  role       String
+  hourlyWage Int
+  status     EmployeeStatus @default(ACTIVE)
+  shifts     Shift[]
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  @@index([storeId])
+  @@map("employees")
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Shift {
+  id        String   @id @default(cuid())
+  employeeId String
+  employee  Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  startTime DateTime
+  endTime   DateTime
+  status    ShiftStatus @default(COMPLETED)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([employeeId])
+  @@index([storeId])
+  @@map("shifts")
+}
+
+enum ShiftStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}

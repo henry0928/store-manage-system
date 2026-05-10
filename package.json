@@ -1,0 +1,19 @@
+{
+  "name": "pepper-ops-system",
+  "version": "0.1.0",
+  "description": "胡椒餅營運管理系統 - Pepper Bun Management System",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint"
+  },
+  "devDependencies": {
+    "turbo": "^1.12.4"
+  }
+}

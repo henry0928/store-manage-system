@@ -1,0 +1,21 @@
+{
+  "name": "@pepper-ops/database",
+  "version": "0.1.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:studio": "prisma studio",
+    "db:seed": "node ../../apps/api/node_modules/ts-node/dist/bin.js --project ../../apps/api/tsconfig.json --transpile-only -r ../../apps/api/node_modules/tsconfig-paths/register ../../apps/api/seed.ts"
+  },
+  "prisma": {
+    "seed": "node ../../apps/api/node_modules/ts-node/dist/bin.js --project ../../apps/api/tsconfig.json --transpile-only -r ../../apps/api/node_modules/tsconfig-paths/register ../../apps/api/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.7.0"
+  },
+  "devDependencies": {
+    "prisma": "^5.7.0"
+  }
+}
