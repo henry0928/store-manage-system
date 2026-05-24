@@ -69,6 +69,100 @@ If you prefer Docker, you can also use the local compose setup:
 docker-compose up -d
 ```
 
+### Windows Local PostgreSQL Setup (No Docker)
+
+Use this path if Docker is not available on your Windows computer.
+
+1. **Install PostgreSQL**
+   - Download and install PostgreSQL from https://www.postgresql.org/download/windows/
+   - During installation, remember the password you set for the default `postgres` user.
+   - Keep the default port as `5432` unless you have a reason to change it.
+
+2. **Start the PostgreSQL Windows service**
+   - Open the Windows Start Menu.
+   - Search for `Services` and open it.
+   - Find a service named like:
+```text
+postgresql-x64-16
+postgresql-x64-17
+```
+   - Right-click the service and choose `Start`.
+   - If it is already running, you can leave it as-is.
+
+3. **Create the project database with pgAdmin**
+   - Open `pgAdmin` from the Windows Start Menu.
+   - Connect with the password you created during installation.
+   - Right-click `Databases`.
+   - Choose `Create > Database`.
+   - Use this database name:
+```text
+pepper_ops
+```
+
+4. **Alternative: create the database with SQL Shell**
+   - Open `SQL Shell (psql)` from the Windows Start Menu.
+   - Press Enter through the default prompts unless your install uses different values.
+   - Enter your `postgres` password.
+   - Run:
+```sql
+CREATE DATABASE pepper_ops;
+```
+
+5. **Set `.env.local`**
+
+Create or update `.env.local` in the project root:
+
+```env
+DATABASE_URL=postgresql://postgres:YOUR_POSTGRES_PASSWORD@localhost:5432/pepper_ops?schema=public
+NEXT_PUBLIC_API_URL=http://localhost:3001
+PORT=3001
+NODE_ENV=development
+JWT_SECRET=your-secret-key-change-in-production
+```
+
+Replace `YOUR_POSTGRES_PASSWORD` with the real password you set during PostgreSQL installation.
+
+6. **Initialize the schema and seed demo data**
+
+From the project root, run these PowerShell commands:
+
+```powershell
+pnpm.cmd --filter @pepper-ops/database exec prisma db push
+pnpm.cmd --filter @pepper-ops/database run db:seed
+```
+
+7. **Start the backend and frontend**
+
+Open two PowerShell terminals from the project root.
+
+Backend:
+```powershell
+pnpm.cmd --filter @pepper-ops/api dev
+```
+
+Frontend:
+```powershell
+pnpm.cmd --filter @pepper-ops/web dev
+```
+
+Open http://localhost:3000 and log in with:
+
+```text
+Email: owner@pepper.local
+Password: password
+```
+
+8. **If PowerShell cannot find PostgreSQL commands**
+
+The app does not require `psql` in PATH if you use pgAdmin. If you do want command-line access, the PostgreSQL tools are usually installed here:
+
+```text
+C:\Program Files\PostgreSQL\16\bin
+C:\Program Files\PostgreSQL\17\bin
+```
+
+You can either add the matching `bin` folder to your Windows PATH or use pgAdmin instead.
+
 4. **Initialize database**:
 ```bash
 cd packages/database

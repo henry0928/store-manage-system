@@ -21,7 +21,10 @@ export class ProductsService {
   }
 
   async findByStore(storeId: string): Promise<ProductDto[]> {
-    const results = await this.prisma.product.findMany({ where: { storeId } })
+    const results = await this.prisma.product.findMany({
+      where: { storeId, status: 'ACTIVE' },
+      orderBy: { price: 'asc' },
+    })
     return results.map(result => ({
       ...result,
       category: result.category || undefined,

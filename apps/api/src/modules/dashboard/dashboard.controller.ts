@@ -24,8 +24,8 @@ export class DashboardController {
   ): Promise<DashboardSummary> {
     return this.dashboardService.getSummary(
       storeId,
-      new Date(from),
-      new Date(to),
+      this.parseDateParam(from),
+      this.parseDateParam(to),
     )
   }
 
@@ -38,8 +38,8 @@ export class DashboardController {
   ): Promise<RevenueTrendData[]> {
     return this.dashboardService.getRevenueTrend(
       storeId,
-      new Date(from),
-      new Date(to),
+      this.parseDateParam(from),
+      this.parseDateParam(to),
       days ? parseInt(days) : 30,
     )
   }
@@ -52,8 +52,8 @@ export class DashboardController {
   ): Promise<ProductRankingData[]> {
     return this.dashboardService.getProductRanking(
       storeId,
-      new Date(from),
-      new Date(to),
+      this.parseDateParam(from),
+      this.parseDateParam(to),
     )
   }
 
@@ -66,8 +66,8 @@ export class DashboardController {
   ): Promise<RevenueExpenseData[]> {
     return this.dashboardService.getRevenueExpense(
       storeId,
-      new Date(from),
-      new Date(to),
+      this.parseDateParam(from),
+      this.parseDateParam(to),
       days ? parseInt(days) : 30,
     )
   }
@@ -80,8 +80,8 @@ export class DashboardController {
   ): Promise<ExpenseCategoryData[]> {
     return this.dashboardService.getExpenseCategories(
       storeId,
-      new Date(from),
-      new Date(to),
+      this.parseDateParam(from),
+      this.parseDateParam(to),
     )
   }
 
@@ -93,8 +93,8 @@ export class DashboardController {
   ): Promise<PaymentMethodData[]> {
     return this.dashboardService.getPaymentMethods(
       storeId,
-      new Date(from),
-      new Date(to),
+      this.parseDateParam(from),
+      this.parseDateParam(to),
     )
   }
 
@@ -106,8 +106,14 @@ export class DashboardController {
   ): Promise<HourlySalesData[]> {
     return this.dashboardService.getHourlySales(
       storeId,
-      new Date(from),
-      new Date(to),
+      this.parseDateParam(from),
+      this.parseDateParam(to),
     )
+  }
+
+  private parseDateParam(value: string): Date {
+    const [year, month, day] = value.split('-').map(Number)
+    if (year && month && day) return new Date(year, month - 1, day)
+    return new Date(value)
   }
 }

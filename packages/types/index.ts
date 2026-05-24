@@ -141,13 +141,13 @@ export type ExpenseCategory =
   | "LABOR";
 
 export const expenseCategoryLabels: Record<ExpenseCategory, string> = {
-  MISC: "??",
-  CHARCOAL: "??",
-  FLOUR: "暻萇?",
-  MEAT: "?狡",
-  RENT: "?輻?",
-  UTILITIES: "瘞湧",
-  LABOR: "鈭箔??",
+  MISC: "\u96dc\u9805",
+  CHARCOAL: "\u6728\u70ad",
+  FLOUR: "\u9eb5\u7c89",
+  MEAT: "\u8089\u54c1",
+  RENT: "\u79df\u91d1",
+  UTILITIES: "\u6c34\u96fb\u74e6\u65af",
+  LABOR: "\u4eba\u4e8b\u85aa\u8cc7",
 };
 
 export interface CreateExpenseDto {

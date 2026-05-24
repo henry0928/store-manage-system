@@ -140,12 +140,12 @@ export class DashboardService {
     for (let i = 0; i < days; i++) {
       const date = new Date(range.from)
       date.setDate(date.getDate() + i)
-      const dateStr = date.toISOString().split('T')[0]
+      const dateStr = this.formatDate(date)
       revenueByDate.set(dateStr, 0)
     }
 
     orders.forEach((order) => {
-      const dateStr = order.createdAt.toISOString().split('T')[0]
+      const dateStr = this.formatDate(order.createdAt)
       const current = revenueByDate.get(dateStr) || 0
       revenueByDate.set(dateStr, current + order.totalAmount)
     })
@@ -224,17 +224,17 @@ export class DashboardService {
     for (let i = 0; i < days; i++) {
       const date = new Date(range.from)
       date.setDate(date.getDate() + i)
-      byDate.set(date.toISOString().split('T')[0], { revenue: 0, expense: 0 })
+      byDate.set(this.formatDate(date), { revenue: 0, expense: 0 })
     }
 
     orders.forEach((order) => {
-      const date = order.createdAt.toISOString().split('T')[0]
+      const date = this.formatDate(order.createdAt)
       const current = byDate.get(date) || { revenue: 0, expense: 0 }
       byDate.set(date, { ...current, revenue: current.revenue + order.totalAmount })
     })
 
     expenses.forEach((expense) => {
-      const date = expense.expenseDate.toISOString().split('T')[0]
+      const date = this.formatDate(expense.expenseDate)
       const current = byDate.get(date) || { revenue: 0, expense: 0 }
       byDate.set(date, { ...current, expense: current.expense + expense.amount })
     })
@@ -347,5 +347,11 @@ export class DashboardService {
     rangeTo.setHours(23, 59, 59, 999)
 
     return { from: rangeFrom, to: rangeTo }
+  }
+
+  private formatDate(date: Date) {
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+    return `${date.getFullYear()}-${month}-${day}`
   }
 }
